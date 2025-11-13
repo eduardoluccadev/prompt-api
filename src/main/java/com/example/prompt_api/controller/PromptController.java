@@ -25,10 +25,10 @@ public class PromptController {
 
     @GetMapping("/prompts/{id}")
     public ResponseEntity<Prompt> buscarPorId(@PathVariable Long id) {
-        return promptService.buscarPorId(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        Prompt prompt = promptService.buscarPorId(id);   // agora lança exception se não achar
+        return ResponseEntity.ok(prompt);
     }
+
 
     @GetMapping("/modelos/{modelo}/prompts")
     public ResponseEntity<List<Prompt>> listarPorModelo(@PathVariable String modelo) {
@@ -49,15 +49,12 @@ public class PromptController {
         return ResponseEntity.ok(criado);
     }
 
-    // DELETE /api/prompts/{id}
     @DeleteMapping("/prompts/{id}")
     public ResponseEntity<Void> deletar(@PathVariable Long id) {
-        boolean deletou = promptService.deletar(id);
-        if (deletou) {
-            return ResponseEntity.noContent().build();
-        }
-        return ResponseEntity.notFound().build();
+        promptService.deletar(id); // se não achar, lança exception 404
+        return ResponseEntity.noContent().build();
     }
+
 
     @GetMapping("/prompts/testar-conexao")
     public ResponseEntity<String> testarConexao() {

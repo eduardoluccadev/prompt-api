@@ -21,9 +21,11 @@ public class PromptService {
         return promptRepository.findAll();
     }
 
-    public Optional<Prompt> buscarPorId(Long id) {
-        return promptRepository.findById(id);
+    public Prompt buscarPorId(Long id) {
+        return promptRepository.buscarPorId(id)  // ou findById
+                .orElseThrow(() -> new RecursoNaoEncontradoException("Prompt não encontrado com id: " + id));
     }
+
 
     public List<Prompt> listarVersoesPorModelo(String modelo) {
         return promptRepository.findAllByModelo(modelo);
@@ -45,9 +47,13 @@ public class PromptService {
         return prompt;
     }
 
-    public boolean deletar(Long id) {
-        return promptRepository.delete(id) > 0;
+    public void deletar(Long id) {
+        boolean deletou = promptRepository.delete(id) > 0;
+        if (!deletou) {
+            throw new RecursoNaoEncontradoException("Prompt não encontrado para exclusão com id: " + id);
+        }
     }
+
 
     public boolean testarConexaoBanco() {
         Integer resultado = promptRepository.testarConexao();
